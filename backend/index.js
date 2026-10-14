@@ -35,32 +35,35 @@ app.use((req, res, next) => {
   next();
 });
 
-// Routes
-app.get("/", (req, res) => {
+// Routes - support both /api prefix (for Vercel Services rewrites) and direct paths
+app.get(["/api", "/"], (req, res) => {
   res.send("ShopKart Backend is running!");
 });
-app.use("/customers", customerRoutes);
-app.use("/products", productRoutes);
-app.use("/wishlist", wishlistRoutes);
-app.use("/cart", cartRoutes);
-app.use("/orders", orderRoutes);
+app.use(["/api/customers", "/customers"], customerRoutes);
+app.use(["/api/products", "/products"], productRoutes);
+app.use(["/api/wishlist", "/wishlist"], wishlistRoutes);
+app.use(["/api/cart", "/cart"], cartRoutes);
+app.use(["/api/orders", "/orders"], orderRoutes);
 
 
-// Connect to MongoDB and start server if executed directly
-const PORT = process.env.PORT || 5000;
-
-if (require.main === module) {
+// Connect to MongoDB
+if (process.env.MONGODB_URI) {
   mongoose
     .connect(process.env.MONGODB_URI)
     .then(() => {
       console.log("MongoDB connected");
-      app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-      });
     })
     .catch((err) => {
       console.error("MongoDB connection error:", err.message);
     });
+}
+
+// Start server if executed directly
+const PORT = process.env.PORT || 5000;
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
 module.exports = app;

@@ -8,7 +8,7 @@ import axios from "axios";
  * are automatically sent with every request and stored by the browser upon receiving
  * Set-Cookie headers from the backend.
  */
-const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export const authApi = axios.create({
   baseURL: `${API_BASE_URL}/customers`,

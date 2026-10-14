@@ -13,3 +13,7 @@ VIVA_PREP_ALL_LABS.md
 # Documentation
 README.md
 readme.md
+
+# Build output
+dist/
+frontend/dist/
