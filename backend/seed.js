@@ -80,7 +80,7 @@ const sampleProducts = [
     description: "Classic software guide by Robert C. Martin teaching how to write clear, robust, maintainable code with hundreds of practical real-world examples.",
     price: 999,
     category: "Books",
-    image: "https://images.unsplash.com/photo-1532012164546-f432f2e3777a?w=800&auto=format&fit=crop&q=80",
+    image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=800&auto=format&fit=crop&q=80",
     stock: 22,
   },
   {
