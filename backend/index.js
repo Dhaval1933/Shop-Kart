@@ -39,28 +39,49 @@ app.use((req, res, next) => {
 app.get(["/api", "/"], (req, res) => {
   res.send("ShopKart Backend is running!");
 });
+
+// Cached MongoDB connection helper (retries cleanly on transient serverless failures)
+let dbConnectPromise = null;
+
+async function ensureDbConnected() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is not configured");
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+      .then(() => {
+        console.log("MongoDB connected");
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        console.error("MongoDB connection error:", err.message);
+        throw err;
+      });
+  }
+  return dbConnectPromise;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await ensureDbConnected();
+    next();
+  } catch (err) {
+    res.status(503).json({ success: false, message: "Database temporarily unavailable" });
+  }
+});
+
 app.use(["/api/customers", "/customers"], customerRoutes);
 app.use(["/api/products", "/products"], productRoutes);
 app.use(["/api/wishlist", "/wishlist"], wishlistRoutes);
 app.use(["/api/cart", "/cart"], cartRoutes);
 app.use(["/api/orders", "/orders"], orderRoutes);
 
-
-// Connect to MongoDB
-if (process.env.MONGODB_URI) {
-  mongoose
-    .connect(process.env.MONGODB_URI)
-    .then(() => {
-      console.log("MongoDB connected");
-    })
-    .catch((err) => {
-      console.error("MongoDB connection error:", err.message);
-    });
-}
-
 // Start server if executed directly
 const PORT = process.env.PORT || 5000;
 if (require.main === module) {
+  ensureDbConnected().catch(() => {});
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
